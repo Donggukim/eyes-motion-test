@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>아이즈 모션 · Chart Counter Motion</title>
+    <link rel="stylesheet" href="./fonts/eyes-sans.css" />
+    <style>
+      :root {
+        --bg: #ececee;
+        --panel: #ffffff;
+        --line: rgba(0, 0, 0, 0.08);
+        --text: #111;
+        --muted: #6b6b6f;
+        --accent: #111;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --font-eyes: 'eyes Sans', -apple-system, BlinkMacSystemFont,
+          'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: var(--font-eyes);
+        color: var(--text);
+        background: var(--bg);
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: 100vh;
+      }
+      .sidebar {
+        padding: 24px 20px;
+        border-right: 1px solid var(--line);
+        background: #fff;
+      }
+      .brand {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 20px;
+      }
+      .file-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .file-list button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+        cursor: pointer;
+        color: var(--text);
+        transition: background 120ms ease;
+      }
+      .file-list button:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
+      .file-list button.active {
+        background: #111;
+        color: #fff;
+      }
+      .stage {
+        display: grid;
+        place-items: center;
+        padding: 40px;
+      }
+      .device {
+        position: relative;
+        width: 393px;
+        height: 852px;
+        border-radius: 50px;
+        overflow: hidden;
+        box-shadow:
+          0 30px 80px rgba(0, 0, 0, 0.16),
+          0 8px 24px rgba(0, 0, 0, 0.08);
+        background: #fff;
+      }
+      .svg-host {
+        position: absolute;
+        inset: 0;
+      }
+      .svg-host svg {
+        display: block;
+      }
+      .chart-counter {
+        pointer-events: none;
+        transform-origin: left top;
+        font-family: var(--font-eyes);
+      }
+      #svgHost svg text {
+        font-family: var(--font-eyes) !important;
+      }
+      .toolbar {
+        margin-top: 16px;
+        display: flex;
+        gap: 8px;
+      }
+      .toolbar button {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .toolbar button:hover {
+        background: rgba(0, 0, 0, 0.03);
+      }
+      .caption {
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">Chart Motion</div>
+        <ul id="fileList" class="file-list"></ul>
+      </aside>
+      <main class="stage">
+        <div>
+          <div class="device">
+            <div id="svgHost" class="svg-host"></div>
+          </div>
+          <div class="toolbar">
+            <button id="replayBtn">Replay</button>
+            <button id="resetBtn">Reset</button>
+          </div>
+          <div id="caption" class="caption"></div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module">
+      import { FILES, CHART_DATA } from './chart-data.js?v=2';
+      import { renderChart } from './motion.js?v=2';
+
+      const listEl = document.getElementById('fileList');
+      const hostEl = document.getElementById('svgHost');
+      const captionEl = document.getElementById('caption');
+      const replayBtn = document.getElementById('replayBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      let currentCtrl = null;
+      let currentFile = FILES[0];
+
+      function renderList() {
+        listEl.innerHTML = '';
+        FILES.forEach((f) => {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.textContent = f.title;
+          if (f.id === currentFile.id) btn.classList.add('active');
+          btn.addEventListener('click', () => selectFile(f));
+          li.appendChild(btn);
+          listEl.appendChild(li);
+        });
+      }
+
+      async function selectFile(f) {
+        currentFile = f;
+        renderList();
+        const cfg = CHART_DATA[f.file] || CHART_DATA[f.id] || { numbers: [] };
+        if (cfg.mode === 'lensReveal') {
+          captionEl.textContent = `${cfg.waypoints?.length ?? 0}개 waypoints · 렌즈 반경 ${cfg.lensRadius ?? 84}px`;
+        } else if (cfg.mode === 'point') {
+          captionEl.textContent = `+${(cfg.endValue ?? 0) - (cfg.startValue ?? 0)}P · duration ${cfg.duration || 1200}ms`;
+        } else if (cfg.mode === 'scramble' || cfg.mode === 'typewriter') {
+          const rows = cfg.rowTexts?.length ?? 0;
+          captionEl.textContent = `${rows}행 · duration ${cfg.duration || 1200}ms`;
+        } else if (Array.isArray(cfg.numbers) && cfg.numbers.length > 0) {
+          captionEl.textContent = `${cfg.numbers.length}개 값 · duration ${cfg.duration || 1200}ms · stagger ${cfg.stagger || 90}ms`;
+        } else {
+          captionEl.textContent = '값 미지정 — 원본 표시';
+        }
+        currentCtrl = await renderChart({
+          container: hostEl,
+          svgUrl: `./svgs/${f.file}`,
+          config: cfg,
+        });
+      }
+
+      replayBtn.addEventListener('click', () => selectFile(currentFile));
+      resetBtn.addEventListener('click', () => currentCtrl?.reset());
+
+      renderList();
+      selectFile(currentFile);
+    </script>
+  </body>
+</html>

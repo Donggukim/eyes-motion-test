@@ -1,0 +1,55 @@
+/* eyes Sans Webfont — 6 weights (300~800), WOFF2 우선 */
+@font-face {
+  font-family: 'eyes Sans';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src:
+    url('./eyes-Sans-Light.woff2') format('woff2'),
+    url('./eyes-Sans-Light.woff') format('woff');
+}
+@font-face {
+  font-family: 'eyes Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    url('./eyes-Sans-Regular.woff2') format('woff2'),
+    url('./eyes-Sans-Regular.woff') format('woff');
+}
+@font-face {
+  font-family: 'eyes Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src:
+    url('./eyes-Sans-Medium.woff2') format('woff2'),
+    url('./eyes-Sans-Medium.woff') format('woff');
+}
+@font-face {
+  font-family: 'eyes Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src:
+    url('./eyes-Sans-SemiBold.woff2') format('woff2'),
+    url('./eyes-Sans-SemiBold.woff') format('woff');
+}
+@font-face {
+  font-family: 'eyes Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    url('./eyes-Sans-Bold.woff2') format('woff2'),
+    url('./eyes-Sans-Bold.woff') format('woff');
+}
+@font-face {
+  font-family: 'eyes Sans';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src:
+    url('./eyes-Sans-ExtraBold.woff2') format('woff2'),
+    url('./eyes-Sans-ExtraBold.woff') format('woff');
+}
