@@ -4,7 +4,7 @@
 
 ## 라이브
 
-https://demo-jade-ten-87.vercel.app
+https://eyes-motion-test.vercel.app
 
 ## 로컬 실행
 
